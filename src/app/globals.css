@@ -1,9 +1,18 @@
+@font-face {
+  font-family: "BNBaxterScript-Clean";
+  src: url("/fonts/BNBaxterScript-Clean.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+
 html,
 body {
   height: 100%;
   margin: 0;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: #064e3b;
+  background: #064E3B;
+background: radial-gradient(circle,rgba(6, 78, 59, 1) 0%, rgba(6, 78, 59, 0.8) 50%, rgba(6, 78, 59, 0.6) 100%);
   color: #fff;
 }
 * {
@@ -12,6 +21,7 @@ body {
 .page {
   min-height: 100vh;
   display: grid;
+  align-content: center;
   place-items: center;
   padding: 24px;
 }
@@ -20,6 +30,15 @@ body {
   display: grid;
   gap: 16px;
 }
+
+.openening-header {
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  text-align: center;
+  font-family: "BNBaxterScript-Clean", sans-serif;
+}
+
 .controls {
   display: flex;
   gap: 8px;
@@ -54,6 +73,14 @@ button.secondary {
   justify-content: center;
   font-size: 40px;
   position: relative;
+}
+.card-back{
+
+  background: "#111";
+  color: "#fff";
+  font-weight: 700;
+  font-size: 34px;
+
 }
 .corner {
   position: absolute;

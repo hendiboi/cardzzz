@@ -1,95 +1,88 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
+import { useMemo, useState } from "react";
+import Card from "../components/le-card.js";
+import { buildDeck, shuffle, insertRandom } from "./book-shelf/le-deck.js";
+import { AnimatePresence, motion } from "framer-motion";
+import DeckVisual from "../components/le-deck-visula.js";
+import AnimatedHeading from "../components/animated-heading.js";
+import SlotHeading from "../components/slot-machine-text/slot-heading.js";
+import "./globals.css";
+
+export default function Page() {
+  const fresh = useMemo(() => shuffle(buildDeck()), []);
+  const [deck, setDeck] = useState(fresh);
+  const [current, setCurrent] = useState(null);
+
+  function draw() {
+    let pile = deck.slice();
+    if (current) pile = insertRandom(pile, current);
+    if (pile.length === 0) {
+      const rebuilt = shuffle(buildDeck());
+      setDeck(rebuilt.slice(1));
+      setCurrent(rebuilt[0]);
+      return;
+    }
+    const next = pile[0];
+    setDeck(pile.slice(1));
+    setCurrent(next);
+  }
+
+  function reset() {
+    setDeck(shuffle(buildDeck()));
+    setCurrent(null);
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+    <main className="page">
+  {current ? (
+    <SlotHeading className="openening-header" rank={current.rank} suit={current.suit} />
+  ) : (
+    <h1 className="openening-header">No card drawn yet</h1>
+  )}
+      <div className="wrap">
+        <div className="controls">
+          <button className="primary" onClick={draw}>Draw</button>
+          <button className="secondary" onClick={reset}>Reset</button>
         </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+        <div style={rowStyles}>
+          {/* Deck area (left) */}
+          <DeckVisual count={deck.length + (current ? 0 : 0)} />
+
+          {/* Drawn card area (right) */}
+          <div style={{ minHeight: 224, display: "grid", placeItems: "center" }}>
+            <AnimatePresence mode="wait">
+              {current ? (
+                <Card
+                  key={current.id}
+                  suit={current.suit}
+                  rank={current.rank}
+                  layoutId="top-card"
+                />
+              ) : (
+                <motion.div key="empty" className="stat"
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  No card drawn yet
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="stat">
+          Cards in deck: {deck.length}{current ? " + 1 shown" : ""}
+        </div>
+      </div>
+    </main>
   );
 }
+
+const rowStyles = {
+  display: "grid",
+
+  gridTemplateColumns: "200px 1fr",
+  gap: 16,
+  alignItems: "center",
+  justifyItems: "center",
+};
